@@ -1,0 +1,11 @@
+import { Search } from 'lucide-react';
+import { initialClients } from '@/mocks/clientsData';
+import type { Conversation } from '@/mocks/conversas';
+import { Button } from '@/components/ui/custom/Button';
+import { Input } from '@/components/ui/custom/Input';
+import { Select } from '@/components/ui/custom/Select';
+import { Badge } from '@/components/ui/custom/Badge';
+export const modeTone = (mode: Conversation['mode']) => mode === 'Robô' ? 'info' : mode === 'Humano' ? 'brand' : 'muted';
+export function ConversationList({ conversations, selected, onSelect, search, onSearch, channel, onChannel, mode, onMode }: { conversations: Conversation[]; selected: number | null; onSelect: (id: number) => void; search: string; onSearch: (value: string) => void; channel: string; onChannel: (value: string) => void; mode: string; onMode: (value: string) => void }) {
+ return <><div className="inbox-filters"><div className="search-input"><Search size={16} /><Input aria-label="Buscar conversa" placeholder="Buscar conversa..." value={search} onChange={e => onSearch(e.target.value)} /></div><div className="form-grid"><Select aria-label="Filtrar canal" value={channel} onChange={e => onChannel(e.target.value)}>{['Todos os canais','Site','WhatsApp','Simulador'].map(value => <option key={value}>{value}</option>)}</Select><Select aria-label="Filtrar modo" value={mode} onChange={e => onMode(e.target.value)}>{['Todos os modos','Robô','Humano','Encerrada'].map(value => <option key={value}>{value}</option>)}</Select></div></div><div className="conversation-list">{conversations.map(conversation => { const client = initialClients.find(item => item.id === conversation.clientId); return <Button key={conversation.id} variant="ghost" className={`conversation-item ${selected === conversation.id ? 'selected' : ''}`} onClick={() => onSelect(conversation.id)}><div className="conversation-line"><strong>{client?.name}</strong><small>{conversation.time}</small></div><div className="conversation-line"><Badge>{conversation.channel}</Badge><Badge tone={modeTone(conversation.mode)}>{conversation.mode}</Badge></div><p>{conversation.messages.at(-1)?.text}</p></Button>; })}{conversations.length === 0 && <p className="inbox-filters">Nenhuma conversa encontrada.</p>}</div></>;
+}

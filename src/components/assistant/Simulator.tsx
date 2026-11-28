@@ -1,0 +1,13 @@
+import { useState, useRef, useEffect } from 'react';
+import { RotateCcw, Send } from 'lucide-react';
+import { Badge } from '@/components/ui/custom/Badge';
+import { Button } from '@/components/ui/custom/Button';
+import { Input } from '@/components/ui/custom/Input';
+import { exampleReply } from './model';
+type TestMessage = { id: number; from: 'cliente' | 'robo'; text: string };
+export function Simulator() {
+ const [messages, setMessages] = useState<TestMessage[]>([]); const [text, setText] = useState(''); const [cockpit, setCockpit] = useState(exampleReply('olá')); const bottom = useRef<HTMLDivElement>(null);
+ useEffect(() => { bottom.current?.scrollIntoView({ block: 'nearest' }); }, [messages.length]);
+ function send() { if (!text.trim()) return; const reply = exampleReply(text); setMessages(previous => [...previous, { id: previous.length + 1, from: 'cliente', text: text.trim() }, { id: previous.length + 2, from: 'robo', text: reply.text }]); setCockpit(reply); setText(''); }
+ return <div className="simulator-layout"><section className="simulator-chat"><div className="section-heading"><h2>Simulador</h2><Button variant="ghost" onClick={() => { setMessages([]); setCockpit(exampleReply('olá')); setText(''); }}><RotateCcw size={16} />Reiniciar conversa</Button></div><div className="simulator-messages">{messages.length === 0 && <div className="bubble outgoing"><Badge tone="info">Resposta de exemplo</Badge><p>Olá! Como posso ajudar?</p></div>}{messages.map(message => <div className={`bubble ${message.from === 'cliente' ? 'incoming' : 'outgoing'}`} key={message.id}><Badge tone={message.from === 'robo' ? 'info' : 'muted'}>{message.from === 'robo' ? 'Resposta de exemplo' : 'Cliente'}</Badge><p>{message.text}</p></div>)}<div ref={bottom} /></div><form className="simulator-composer" onSubmit={e => { e.preventDefault(); send(); }}><Input aria-label="Mensagem de teste" placeholder="Escrever mensagem..." value={text} onChange={e => setText(e.target.value)} /><Button variant="primary" type="submit" disabled={!text.trim()}><Send size={16} />Enviar</Button></form></section><aside className="cockpit"><h2>Cockpit</h2><dl className="detail-list"><div><dt>Temperatura</dt><dd><Badge tone={cockpit.temperature === 'PRONTO' ? 'success' : cockpit.temperature === 'QUENTE' ? 'warning' : cockpit.temperature === 'MORNO' ? 'brand' : 'info'}>{cockpit.temperature}</Badge></dd></div><div><dt>Intenção</dt><dd>{cockpit.intent}</dd></div><div><dt>Próxima ação</dt><dd>{cockpit.action}</dd></div></dl></aside></div>;
+}

@@ -1,0 +1,11 @@
+import { useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
+import { Button } from '@/components/ui/custom/Button';
+import { Toggle } from '@/components/ui/custom/Toggle';
+import { Table } from '@/components/ui/custom/Table';
+import { Badge } from '@/components/ui/custom/Badge';
+const logs = [{ date: '28/11/2026 14:32', event: 'Lead qualificado', status: 'Entregue', response: '200 · OK' }, { date: '28/11/2026 13:45', event: 'Transferência para humano', status: 'Entregue', response: '200 · OK' }, { date: '28/11/2026 12:10', event: 'Lead fechado', status: 'Falhou', response: '503 · Indisponível' }, { date: '28/11/2026 11:28', event: 'Lead qualificado', status: 'Pendente', response: 'Aguardando tentativa' }];
+export function Webhooks() {
+ const [show, setShow] = useState(false); const [events, setEvents] = useState([true, true, false]);
+ return <><div className="webhook-settings"><h2>Webhook</h2><dl className="detail-list"><div><dt>URL de exemplo</dt><dd className="demo-code">https://hooks.nexo.example/horizonte-demo</dd></div><div><dt>Segredo</dt><dd className="webhook-secret"><code>{show ? 'demo_nexo_segredo_ficticio_2026' : '••••••••••••••••••••••••'}</code><Button variant="ghost" aria-label={show ? 'Ocultar segredo' : 'Mostrar segredo'} title={show ? 'Ocultar segredo' : 'Mostrar segredo'} onClick={() => setShow(!show)}>{show ? <EyeOff size={18} /> : <Eye size={18} />}</Button></dd></div></dl><h3>Eventos</h3>{['Lead qualificado','Lead fechado','Transferência para humano'].map((label, index) => <div className="task-row" key={label}><span>{label}</span><Toggle label={label} checked={events[index] ?? false} onChange={checked => setEvents(previous => previous.map((value, position) => position === index ? checked : value))} /></div>)}</div><div className="section-heading finance-foot"><h2>Logs de exemplo</h2></div><Table headers={['Data','Evento','Status','Resposta']}>{logs.map(log => <tr key={log.date}><td>{log.date}</td><td>{log.event}</td><td><Badge tone={log.status === 'Entregue' ? 'success' : log.status === 'Falhou' ? 'danger' : 'warning'}>{log.status}</Badge></td><td>{log.response}</td></tr>)}</Table></>;
+}

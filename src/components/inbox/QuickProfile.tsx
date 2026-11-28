@@ -1,0 +1,9 @@
+import { ArrowLeft, UserRoundCheck, Bot, Check } from 'lucide-react';
+import { useVertical } from '@/hooks/useVertical';
+import type { ClientRecord } from '@/mocks/clientsData';
+import type { Conversation } from '@/mocks/conversas';
+import { Button } from '@/components/ui/custom/Button';
+export function QuickProfile({ client, conversation, onBack, onNote, onMode, onClose }: { client: ClientRecord; conversation: Conversation; onBack: () => void; onNote: (value: string) => void; onMode: (mode: Conversation['mode']) => void; onClose: () => void }) {
+ const { t } = useVertical();
+ return <><Button variant="ghost" className="inbox-mobile" onClick={onBack}><ArrowLeft size={16} />Voltar</Button><div className="quick-identity"><span className="avatar avatar-large">{client.name.split(' ').slice(0, 2).map(part => part[0]).join('')}</span><h2>{client.name}</h2><span className="cell-muted">{t('cliente')}</span></div><dl className="detail-list"><div><dt>Celular</dt><dd>{client.phone}</dd></div><div><dt>Tabela de preço</dt><dd>{client.priceTable}</dd></div><div><dt>Próximo {t('agendamento').toLocaleLowerCase('pt-BR')}</dt><dd>{client.nextAppointment}</dd></div></dl><label className="stage-name-field">Notas internas<textarea aria-label="Notas internas" className="input" rows={4} value={conversation.note} onChange={e => onNote(e.target.value)} /></label><div className="drawer-actions finance-foot">{conversation.mode !== 'Encerrada' && <>{conversation.mode === 'Robô' ? <Button variant="primary" onClick={() => onMode('Humano')}><UserRoundCheck size={16} />Assumir conversa</Button> : <Button onClick={() => onMode('Robô')}><Bot size={16} />Devolver ao robô</Button>}<Button variant="danger" onClick={onClose}><Check size={16} />Encerrar</Button></>}</div></>;
+}

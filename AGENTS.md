@@ -34,3 +34,5 @@ use the editor.
 - Keep finance state in its page and calculations in browser-safe helpers; this supports a visual-only demonstration with testable monetary rules.
 - Store the demonstration profile in the existing vertical context; this updates the shell live without another root provider.
 - Use file-based TanStack routes and leaf head metadata; this preserves typed navigation and per-screen titles.
+- Keep inbox, assistant and channel demonstrations in feature-local React state with explicit mock data; this prevents real messaging, AI calls, clipboard access or integrations.
+- Build knowledge accordions with native details/summary elements; this preserves keyboard behavior without another dependency.
