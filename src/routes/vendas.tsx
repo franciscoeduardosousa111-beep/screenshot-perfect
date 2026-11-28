@@ -1,0 +1,3 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { SalesBoard } from '@/components/sales/SalesBoard';
+export const Route = createFileRoute('/vendas')({ head: () => ({ meta: [{ title: 'Vendas | Nexo Business' }, { name: 'description', content: 'Organize oportunidades, etapas e os funis de vendas e agendamentos do Nexo Business.' }, { property: 'og:title', content: 'Vendas | Nexo Business' }, { property: 'og:description', content: 'Organize oportunidades, etapas e os funis de vendas e agendamentos do Nexo Business.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }), component: SalesBoard });

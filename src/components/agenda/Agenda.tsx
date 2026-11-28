@@ -1,0 +1,26 @@
+import { useState } from 'react';
+import { Plus, ChevronLeft, ChevronRight, CalendarDays, Users } from 'lucide-react';
+import { useVertical } from '@/hooks/useVertical';
+import { appointments, professionals, statuses, type Appointment } from '@/mocks/data';
+import { Button } from '@/components/ui/custom/Button';
+import { Select } from '@/components/ui/custom/Select';
+import { Tabs } from '@/components/ui/custom/Tabs';
+import { Table } from '@/components/ui/custom/Table';
+import { Badge } from '@/components/ui/custom/Badge';
+import { Filters, exportData } from '@/components/ui/custom/Filters';
+import { EmptyState } from '@/components/ui/custom/EmptyState';
+import { CalendarGrid, isoDate } from './CalendarGrid';
+import { AppointmentForm } from './AppointmentForm';
+import { AppointmentDetails } from './AppointmentDetails';
+export function Agenda() {
+ const { t, config } = useVertical(); const [items, setItems] = useState(appointments); const [date, setDate] = useState(new Date(2026,10,28)); const [mode, setMode] = useState('Semana'); const [professional, setProfessional] = useState('all'); const [selected, setSelected] = useState<Appointment | null>(null); const [form, setForm] = useState(false); const [editing, setEditing] = useState<Appointment | undefined>(); const [newDate, setNewDate] = useState('2026-11-28'); const [search, setSearch] = useState(''); const [range, setRange] = useState({start:'2026-11-01',end:'2026-11-30'});
+ const filtered = items.filter(item => (professional === 'all' || item.professional === professional) && item.client.toLowerCase().includes(search.toLowerCase()));
+ const orders = filtered.filter(item => item.date >= range.start && item.date <= range.end);
+ function shift(direction: number) { const next = new Date(date); if(mode === 'Mês') next.setMonth(next.getMonth()+direction); else next.setDate(next.getDate()+direction*(mode === 'Semana' ? 7 : 1)); setDate(next); }
+ function create(day = isoDate(date), time = '09:00') { setNewDate(day); setEditing({id:Date.now(),client:'Mariana Oliveira',professional:professionals[1] ?? '',date:day,time,duration:60,status:'agendada',note:''}); setForm(true); }
+ function save(item: Appointment) { setItems(prev => prev.some(p => p.id === item.id) ? prev.map(p => p.id === item.id ? item : p) : [...prev,item]); setDate(new Date(`${item.date}T12:00:00`)); setForm(false); setEditing(undefined); setSelected(null); }
+ return <main className="page"><div className="page-heading"><div><div className="heading-eyebrow">Organize seu dia, cuide de cada detalhe</div><h1>{t('agenda')}</h1><p>{config.timed ? `Tudo pronto para os próximos ${t('atendimentos').toLowerCase()}.` : 'Acompanhe suas encomendas e as próximas retiradas.'}</p></div><Button variant="primary" onClick={() => create()}><Plus size={17} />Nova {t('agendamento').toLowerCase()}</Button></div>
+ {config.timed ? <><div className="agenda-toolbar"><div className="professional-filter"><Users size={16} /><Select aria-label={t('profissional')} value={professional} onChange={e => setProfessional(e.target.value)}><option value="all">Todos os {t('profissionais').toLowerCase()}</option>{professionals.slice(1).map(p => <option key={p}>{p}</option>)}</Select></div><div className="agenda-date"><Button onClick={() => setDate(new Date(2026,10,28))}>Hoje</Button><Button variant="ghost" aria-label="Período anterior" onClick={() => shift(-1)}><ChevronLeft size={18} /></Button><Button variant="ghost" aria-label="Próximo período" onClick={() => shift(1)}><ChevronRight size={18} /></Button><label className="month-picker"><CalendarDays size={16} /><input aria-label="Selecionar mês" type="month" value={`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}`} onChange={e => { if(e.target.value) setDate(new Date(`${e.target.value}-15T12:00:00`)); }} /></label></div><Tabs items={['Dia','Semana','Mês']} value={mode} onChange={setMode} /></div><div className="status-legend">{statuses.map(status => <span key={status} className={`legend-status status-${status}`}><i />{status[0]?.toUpperCase()}{status.slice(1)}</span>)}</div><CalendarGrid date={date} mode={mode} items={filtered} onSelect={setSelected} onNew={create} /></> : <><Filters onSearch={setSearch} onPeriod={(start,end) => setRange({start,end})} onExport={() => exportData('encomendas', [['Nome','Retirada','Status'],...orders.map(item=>[item.client,item.date,item.status])])} />{orders.length ? <Table headers={[t('cliente'),'Data de retirada','Status','Observação','']} >{orders.map(item => <tr key={item.id}><td>{item.client}</td><td>{item.date.split('-').reverse().join('/')}</td><td><Badge tone={item.status}>{item.status}</Badge></td><td>{item.note || '—'}</td><td><Button onClick={() => setSelected(item)}>Ver</Button></td></tr>)}</Table> : <EmptyState title="Nenhuma encomenda neste período" description="As próximas retiradas aparecerão aqui." />}</>}
+ {form && <AppointmentForm isEdit={items.some(item => item.id === editing?.id)} {...(editing ? {initial:editing} : {})} date={newDate} onClose={() => {setForm(false);setEditing(undefined);}} onSave={save} />}{selected && !form && <AppointmentDetails item={selected} onClose={() => setSelected(null)} onEdit={() => {setEditing({...selected,status:'reagendada'});setForm(true);}} onStatus={status => {save({...selected,status});}} />}
+ </main>;
+}
